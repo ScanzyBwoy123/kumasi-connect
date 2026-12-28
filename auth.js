@@ -133,7 +133,16 @@ async function renderProfile() {
   const { data: adminMembership } = await supabase.from('kc_admins').select('user_id').eq('user_id', user.id).eq('is_active', true).maybeSingle();
   if (adminMembership) {
     page.insertAdjacentHTML('beforeend', '<section class="admin-access-card"><div><span class="eyebrow">MANAGE KUMASI CONNECT</span><h2>Listing manager</h2><p>Add places and review community submissions.</p></div><button class="profile-save" id="openAdminManager" type="button">Open admin area</button></section>');
-    document.getElementById('openAdminManager').addEventListener('click', () => window.dispatchEvent(new CustomEvent('kc:admin-open')));
+    document.getElementById('openAdminManager').addEventListener('click', () => {
+    const button = document.getElementById('openAdminManager');
+    button.disabled = true;
+    button.textContent = 'Opening admin area…';
+    window.dispatchEvent(new CustomEvent('kc:admin-open'));
+    window.setTimeout(() => {
+      const current = document.getElementById('openAdminManager');
+      if (current) { current.disabled = false; current.textContent = 'Open admin area'; }
+    }, 2500);
+  });
   }
 
   const { data: profile, error } = await supabase.from('kc_profiles').select('display_name, username, avatar_url, bio, city, region').eq('id', user.id).single();
@@ -191,33 +200,53 @@ function showAvatar(url) {
   photo.replaceChildren(image);
 }
 async function uploadAvatar(event) {
-  const file = event.target.files?.[0];
+  let file = event.target.files?.[0];
   if (!file) return;
   const status = document.getElementById('avatarStatus');
-  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
-    status.textContent = 'Choose a JPG, PNG or WebP image under 5 MB.';
-    return;
+  const photo = document.getElementById('profilePhoto');
+  const isHeic = /image\/(heic|heif)/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
+  try {
+    status.textContent = 'Preparing your photo…';
+    if (isHeic) {
+      status.textContent = 'Converting iPhone photo…';
+      const { default: heic2any } = await import('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/+esm');
+      const converted = await heic2any({ blob: file, toType: 'image/jpeg', quality: 0.88 });
+      file = Array.isArray(converted) ? converted[0] : converted;
+      file = new File([file], 'profile-photo.jpg', { type: 'image/jpeg', lastModified: Date.now() });
+    }
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
+      status.textContent = 'This photo format is not supported. Choose JPG, PNG or WebP.';
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      status.textContent = 'This photo is over 5 MB. Please choose a smaller image.';
+      return;
+    }
+    const previewUrl = URL.createObjectURL(file);
+    const preview = document.createElement('img');
+    preview.alt = 'Selected profile photo';
+    preview.src = previewUrl;
+    photo.replaceChildren(preview);
+    const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+    if (sessionError || !session?.user) throw new Error('Your sign-in session has expired. Please sign in again.');
+    status.textContent = 'Uploading photo…';
+    const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+    const path = session.user.id + '/avatar.' + extension;
+    const { error: uploadError } = await supabase.storage.from('kc-avatars').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '0' });
+    if (uploadError) throw uploadError;
+    const { data } = supabase.storage.from('kc-avatars').getPublicUrl(path);
+    const { data: updatedRows, error: updateError } = await supabase.from('kc_profiles').update({ avatar_url: data.publicUrl, updated_at: new Date().toISOString() }).eq('id', session.user.id).select('id');
+    if (updateError) throw updateError;
+    if (!updatedRows?.length) throw new Error('The photo uploaded, but your profile could not be updated. Please try again.');
+    showAvatar(data.publicUrl);
+    status.textContent = 'Profile photo saved successfully.';
+    URL.revokeObjectURL(previewUrl);
+  } catch (error) {
+    status.textContent = 'Photo upload failed: ' + (error?.message || 'Please try again.');
+  } finally {
+    event.target.value = '';
   }
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.user) return;
-  status.textContent = 'Uploading photo…';
-  const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
-  const path = session.user.id + '/avatar.' + extension;
-  const { error: uploadError } = await supabase.storage.from('kc-avatars').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' });
-  if (uploadError) {
-    status.textContent = 'Upload failed: ' + uploadError.message;
-    return;
-  }
-  const { data } = supabase.storage.from('kc-avatars').getPublicUrl(path);
-  const { error: updateError } = await supabase.from('kc_profiles').update({ avatar_url: data.publicUrl, updated_at: new Date().toISOString() }).eq('id', session.user.id);
-  if (updateError) {
-    status.textContent = 'Photo uploaded, but profile update failed: ' + updateError.message;
-    return;
-  }
-  showAvatar(data.publicUrl);
-  status.textContent = 'Profile photo updated.';
 }
-
 async function saveProfile(event) {
   event.preventDefault();
   const button = document.getElementById('profileSave');
