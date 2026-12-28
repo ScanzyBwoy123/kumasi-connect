@@ -55,3 +55,26 @@
 .profile-save:disabled{opacity:.6;cursor:wait}
 .profile-feedback{min-height:18px;color:var(--green);font-size:11px;margin:10px 0 0}
 @media(max-width:600px){.profile-card{padding:17px}.profile-photo{width:74px;height:74px;border-radius:20px}.profile-two{grid-template-columns:1fr}}
+
+/* Unified modern outline icon system */
+.icon-library{position:absolute;width:0;height:0;overflow:hidden}
+.ui-icon{width:22px;height:22px;display:inline-block;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.ui-icon.tiny{width:15px;height:15px;stroke-width:2}
+.location-pill{display:inline-flex;align-items:center;gap:7px}
+.search-icon{width:21px;height:21px}
+.welcome-home{width:46px;height:46px;stroke-width:1.5}
+.welcome-art i .ui-icon{width:20px;height:20px}
+.welcome-art b .ui-icon{width:18px;height:18px}
+.category-icon .ui-icon{width:22px;height:22px;stroke-width:1.8}
+.feature-icon .ui-icon{width:23px;height:23px}
+.round-arrow .ui-icon{width:18px;height:18px}
+.empty-icon .ui-icon{width:21px;height:21px}
+.neighbourhood-list button{display:flex;align-items:center;justify-content:space-between}
+.nav-symbol{display:grid;place-items:center;width:42px;height:29px}
+.nav-symbol .ui-icon{width:21px;height:21px;stroke-width:1.9}
+.nav-item.active .nav-symbol{padding:4px 13px;width:46px;height:30px}
+.auth-close{display:grid;place-items:center}
+.auth-close .ui-icon{width:17px;height:17px}
+@media(max-width:600px){.nav-symbol{height:27px}.nav-symbol .ui-icon{width:20px;height:20px}}
+
+.panel-icon{width:38px;height:38px;border-radius:12px;background:#edf5ef;color:var(--green);display:inline-grid;place-items:center;vertical-align:middle;margin-right:11px}.page-panel h3{display:flex;align-items:center;font-size:14px}.page-panel h3 .ui-icon{width:19px;height:19px}
