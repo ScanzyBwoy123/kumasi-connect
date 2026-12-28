@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f9f7">
+  <meta name="description" content="Discover Kumasi. Find accommodation, local businesses, services, opportunities and connect with your community.">
+  <title>Kumasi Connect — Your City. Your People.</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="Kumasi Connect home">
+      <span class="brand-mark">K</span>
+      <span class="brand-name">Kumasi<span>Connect</span></span>
+    </a>
+    <div class="top-actions">
+      <button class="location-pill" id="locationButton" type="button"><span>⌖</span> Kumasi <span class="chevron">⌄</span></button>
+      <button class="avatar-button" data-page="profile" aria-label="Your profile">JD</button>
+    </div>
+  </header>
+
+  <main id="mainContent">
+    <section class="hero page-section" id="home">
+      <div class="hero-copy">
+        <span class="eyebrow"><span class="live-dot"></span> YOUR CITY, CONNECTED</span>
+        <h1>Life in Kumasi.<br><em>All connected.</em></h1>
+        <p>Discover places, find what you need and stay close to what's happening around you.</p>
+      </div>
+      <form class="search-bar" id="searchForm" role="search">
+        <span class="search-icon">⌕</span>
+        <input id="searchInput" type="search" placeholder="What are you looking for?" aria-label="Search Kumasi Connect">
+        <button type="submit">Search</button>
+      </form>
+      <div class="hero-foot"><span>Explore your neighbourhood</span><span class="hero-arrow">↘</span></div>
+    </section>
+
+    <section class="welcome-card">
+      <div class="welcome-art" aria-hidden="true"><span>⌂</span><i>✳</i><b>+</b></div>
+      <div class="welcome-content">
+        <span class="eyebrow">A FRESH START IN KUMASI</span>
+        <h2>New to the city?</h2>
+        <p>Find a place to stay, somewhere to eat and the essentials to help you settle in.</p>
+        <button class="button button-light" data-page="explore">Explore your city <span>→</span></button>
+      </div>
+    </section>
+
+    <section class="content-section page-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">FIND WHAT YOU NEED</span><h2>Explore Kumasi</h2></div>
+        <button class="link-button" data-page="explore">View all <span>→</span></button>
+      </div>
+      <div class="category-grid">
+        <button class="category-card" data-category="Accommodation" data-page="explore"><span class="category-icon peach">⌂</span><b>Stay</b><small>Rooms & hostels</small></button>
+        <button class="category-card" data-category="Food" data-page="explore"><span class="category-icon yellow">♨</span><b>Food</b><small>Places to eat</small></button>
+        <button class="category-card" data-category="Transport" data-page="explore"><span class="category-icon blue">↗</span><b>Transport</b><small>Move around</small></button>
+        <button class="category-card" data-category="Healthcare" data-page="explore"><span class="category-icon mint">＋</span><b>Health</b><small>Care nearby</small></button>
+        <button class="category-card" data-category="Shopping" data-page="explore"><span class="category-icon lilac">▧</span><b>Shopping</b><small>Markets & shops</small></button>
+        <button class="category-card" data-category="Jobs" data-page="explore"><span class="category-icon peach">↗</span><b>Jobs</b><small>Find opportunities</small></button>
+        <button class="category-card" data-category="Services" data-page="explore"><span class="category-icon yellow">⚙</span><b>Services</b><small>Local professionals</small></button>
+        <button class="category-card" data-category="Places" data-page="explore"><span class="category-icon blue">⌖</span><b>Places</b><small>Discover around you</small></button>
+      </div>
+    </section>
+
+    <section class="content-section page-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">BUY & SELL LOCALLY</span><h2>Market finds</h2></div>
+        <button class="link-button" data-page="market">Visit Market <span>→</span></button>
+      </div>
+      <div class="feature-strip">
+        <div class="feature-icon">✳</div>
+        <div><b>Good finds start nearby.</b><p>Explore items listed by people and businesses in your community.</p></div>
+        <button class="round-arrow" data-page="market" aria-label="Explore Market">→</button>
+      </div>
+    </section>
+
+    <section class="content-section page-section">
+      <div class="section-heading">
+        <div><span class="eyebrow">YOUR LOCAL PULSE</span><h2>What's happening?</h2></div>
+        <button class="link-button" data-page="community">Community <span>→</span></button>
+      </div>
+      <div class="empty-state"><span class="empty-icon">◎</span><h3>Your community, in the know.</h3><p>Local announcements, helpful updates and conversations will appear here as the community grows.</p></div>
+    </section>
+
+    <section class="content-section neighbourhood-section page-section">
+      <div class="section-heading"><div><span class="eyebrow">START CLOSE TO HOME</span><h2>Explore neighbourhoods</h2></div></div>
+      <div class="neighbourhood-list">
+        <button data-neighbourhood="Adum">Adum <span>↗</span></button>
+        <button data-neighbourhood="Kejetia">Kejetia <span>↗</span></button>
+        <button data-neighbourhood="Bantama">Bantama <span>↗</span></button>
+        <button data-neighbourhood="Suame">Suame <span>↗</span></button>
+        <button data-neighbourhood="Asokwa">Asokwa <span>↗</span></button>
+        <button data-neighbourhood="KNUST">KNUST <span>↗</span></button>
+      </div>
+      <p class="fine-print">Neighbourhoods are starting discovery areas. Listings and place coverage will grow as information is added and verified.</p>
+    </section>
+
+    <section id="dynamicPage" class="dynamic-page" hidden></section>
+  </main>
+
+  <footer class="site-footer"><div class="footer-brand">Kumasi<span>Connect</span></div><p>Your City. Your People. Your Connection.</p><small>Starting in Kumasi, Ghana 🇬🇭</small></footer>
+
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <button class="nav-item active" data-page="home"><span class="nav-symbol">⌂</span><span>Home</span></button>
+    <button class="nav-item" data-page="explore"><span class="nav-symbol">⌕</span><span>Explore</span></button>
+    <button class="nav-item" data-page="market"><span class="nav-symbol">▧</span><span>Market</span></button>
+    <button class="nav-item" data-page="community"><span class="nav-symbol">◎</span><span>Community</span></button>
+    <button class="nav-item" data-page="profile"><span class="nav-symbol">○</span><span>Profile</span></button>
+  </nav>
+  <script src="app.js"></script>
+</body>
+</html>
