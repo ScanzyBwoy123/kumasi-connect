@@ -1,0 +1,13 @@
+{
+  "name": "Kumasi Connect",
+  "short_name": "Kumasi Connect",
+  "description": "Your City. Your People. Your Connection.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f9f7",
+  "theme_color": "#176b4b",
+  "icons": [
+    {"src":"assets/icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}
+  ]
+}
