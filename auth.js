@@ -150,7 +150,20 @@ function initials(value) {
 }
 function showAvatar(url) {
   const photo = document.getElementById('profilePhoto');
-  photo.innerHTML = '<img src="' + escapeHTML(url) + '" alt="Your profile photo">';
+  if (!photo || !url) return;
+  const image = document.createElement('img');
+  const separator = url.includes('?') ? '&' : '?';
+  image.alt = 'Your profile photo';
+  image.loading = 'eager';
+  image.decoding = 'async';
+  image.referrerPolicy = 'no-referrer';
+  image.onerror = () => {
+    photo.textContent = 'KC';
+    const status = document.getElementById('avatarStatus');
+    if (status) status.textContent = 'Photo is saved, but could not be displayed. Please choose the photo again.';
+  };
+  image.src = url + separator + 'v=' + Date.now();
+  photo.replaceChildren(image);
 }
 async function uploadAvatar(event) {
   const file = event.target.files?.[0];
