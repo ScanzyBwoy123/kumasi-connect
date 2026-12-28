@@ -73,7 +73,7 @@ authForm.addEventListener('submit', async e => {
       if (error) throw error;
       if (data.session) {
         message('Account created. You are signed in.');
-        await refreshAccount();
+        await refreshAccount(true);
       } else {
         message('Account created. Check your email for the confirmation link, then sign in.');
       }
@@ -81,7 +81,7 @@ authForm.addEventListener('submit', async e => {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       message('Signed in successfully.');
-      await refreshAccount();
+      await refreshAccount(true);
     }
   } catch (error) {
     message(error.message || 'Something went wrong. Please try again.', true);
@@ -98,7 +98,7 @@ signOutButton.addEventListener('click', async () => {
   message('You have signed out.');
 });
 
-async function refreshAccount() {
+async function refreshAccount(showConnectedPanel = false) {
   const { data: { session } } = await supabase.auth.getSession();
   const user = session?.user;
   accountButton.textContent = user ? (user.user_metadata?.display_name || user.email.split('@')[0]) : 'Sign in';
@@ -107,9 +107,11 @@ async function refreshAccount() {
   document.querySelector('.auth-tabs').hidden = !!user;
   authTitle.textContent = user ? 'You’re connected.' : 'Your city. Your account.';
   document.querySelector('.auth-intro').textContent = user ? 'Your Kumasi Connect account is active on this device.' : 'Sign in or create an account to join your community.';
-  if (user) {
+  if (user && showConnectedPanel) {
     overlay.hidden = false;
     message('Signed in as ' + user.email);
+  } else if (!user) {
+    overlay.hidden = true;
   }
 }
 
