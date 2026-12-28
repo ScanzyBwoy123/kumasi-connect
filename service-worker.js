@@ -36,7 +36,7 @@ self.addEventListener('fetch', event => {
 
   const isAppAsset =
     url.pathname.endsWith('/') ||
-    /\/(index\.html|styles\.css|app\.js|auth\.js|explore\.js|admin\.js|manifest\.json|assets\/icon\.svg)$/.test(url.pathname);
+    /\/(index\.html|styles\.css|app\.js|auth\.js|explore\.js|videos\.js|admin\.js|manifest\.json|assets\/icon\.svg)$/.test(url.pathname);
 
   if (!isAppAsset) return;
   event.respondWith(
