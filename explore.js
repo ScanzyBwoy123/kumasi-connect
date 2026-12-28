@@ -76,6 +76,7 @@ function renderDirectoryKeepFocus(position){
   results.innerHTML=filtered.length?filtered.map(placeCard).join(''):emptyState();
   root.querySelector('.directory-summary strong').textContent=`${filtered.length} verified ${filtered.length===1?'place':'places'}`;
   root.querySelectorAll('[data-place-id]').forEach(button=>button.addEventListener('click',()=>showPlace(button.dataset.placeId)));
+  document.getElementById('directoryClear')?.addEventListener('click',()=>{activeCategory='';activeNeighbourhood='';activeQuery='';renderDirectory();});
   input.focus();input.setSelectionRange(position,position);
 }
 function placeCard(p){
