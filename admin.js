@@ -17,24 +17,29 @@ const notice = (message, bad = false) => {
 };
 
 window.addEventListener('kc:admin-open', openAdmin);
+window.kcOpenAdmin = openAdmin;
 
 async function openAdmin() {
   const page = document.getElementById('dynamicPage');
   page.hidden = false;
   page.innerHTML = '<div class="admin-loading">Opening your workspace…</div>';
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.user) {
-    page.innerHTML = '<h1>Admin access</h1><p class="page-intro">Please sign in to continue.</p>';
-    return;
+  try {
+    const { data: { session } } = await supabase.auth.getSession();
+    if (!session?.user) {
+      page.innerHTML = '<h1>Admin access</h1><p class="page-intro">Please sign in to continue.</p>';
+      return;
+    }
+    const { data: membership, error: membershipError } = await supabase
+      .from('kc_admins').select('user_id').eq('user_id', session.user.id).eq('is_active', true).maybeSingle();
+    if (membershipError || !membership) {
+      page.innerHTML = '<h1>Admin access</h1><div class="admin-empty"><h2>Access unavailable</h2><p>This area is not available for this account.</p></div>';
+      return;
+    }
+    renderAdminShell();
+    await loadListings();
+  } catch (error) {
+    page.innerHTML = '<h1>Listing manager</h1><div class="admin-empty"><p>The admin area could not open. Refresh the page and try again.</p></div>';
   }
-  const { data: membership, error: membershipError } = await supabase
-    .from('kc_admins').select('user_id').eq('user_id', session.user.id).eq('is_active', true).maybeSingle();
-  if (membershipError || !membership) {
-    page.innerHTML = '<h1>Admin access</h1><div class="admin-empty"><h2>Access unavailable</h2><p>This area is not available for this account.</p></div>';
-    return;
-  }
-  renderAdminShell();
-  await loadListings();
 }
 
 function renderAdminShell() {
