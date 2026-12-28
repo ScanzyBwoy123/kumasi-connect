@@ -45,6 +45,10 @@ async function loadPlaceVideos() {
     const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(video.storage_path, 86400);
     return signed?.signedUrl ? videoCard(video, signed.signedUrl) : '';
   }));
+  const ownPendingCards = await Promise.all(ownPending.map(async video => {
+    const { data: signed } = await supabase.storage.from(BUCKET).createSignedUrl(video.storage_path, 86400);
+    return signed?.signedUrl ? videoCard(video, signed.signedUrl, true) : '';
+  }));
   root.innerHTML = `
     <div class="video-upload-card">
       <div class="video-upload-copy"><strong>Share a video of ${esc(activePlaceName)}</strong><p>Show the food, rooms, services, atmosphere or what visitors can expect.</p></div>
@@ -60,8 +64,8 @@ async function loadPlaceVideos() {
         <p class="video-guidelines">Maximum 5 minutes and 45 MB. Accepted formats: MP4 and MOV. Videos are reviewed before appearing publicly.</p>
       </form>
     </div>
-    ${ownPending.length ? `<div class="video-pending"><strong>Your videos awaiting review</strong><span>${ownPending.length} pending</span></div>` : ''}
-    ${publicVideos.length ? `<div class="place-video-grid">${videoCards.join('')}</div>` : '<div class="video-empty"><span>▶</span><strong>No videos yet</strong><p>Be the first to show others what this place is like.</p></div>'}
+    ${ownPending.length ? `<div class="video-pending"><strong>Your videos awaiting review</strong><span>${ownPending.length} pending</span></div><div class="place-video-grid">${ownPendingCards.join('')}</div>` : ''}
+    ${publicVideos.length ? `<div class="place-video-grid">${videoCards.join('')}</div>` : (!ownPending.length ? '<div class="video-empty"><span>▶</span><strong>No videos yet</strong><p>Be the first to show others what this place is like.</p></div>' : '')}
   `;
   document.getElementById('videoShareToggle').addEventListener('click', async () => {
     const { data: { session } } = await supabase.auth.getSession();
@@ -80,8 +84,8 @@ async function loadPlaceVideos() {
   document.getElementById('placeVideoForm').addEventListener('submit', uploadPlaceVideo);
 }
 
-function videoCard(video, url) {
-  return `<article class="place-video-card"><video controls playsinline preload="metadata" src="${esc(url)}"></video><div class="place-video-card-copy"><span class="video-duration">${formatDuration(video.duration_seconds)}</span><h4>${esc(video.title)}</h4>${video.description ? `<p>${esc(video.description)}</p>` : ''}</div></article>`;
+function videoCard(video, url, pending = false) {
+  return `<article class="place-video-card"><video controls playsinline preload="metadata" src="${esc(url)}"></video><div class="place-video-card-copy"><span class="video-duration">${formatDuration(video.duration_seconds)}</span>${pending ? '<span class="video-review-status">Awaiting review · Only you can see this</span>' : ''}<h4>${esc(video.title)}</h4>${video.description ? `<p>${esc(video.description)}</p>` : ''}</div></article>`;
 }
 
 function clearPreview() {
