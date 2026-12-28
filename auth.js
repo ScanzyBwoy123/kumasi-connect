@@ -129,7 +129,7 @@ async function renderProfile() {
     return;
   }
 
-  page.innerHTML = '<span class="eyebrow">YOUR SPACE IN THE CITY</span><h1>My profile</h1><p class="profile-lead">Set up how people see you across Kumasi Connect.</p><form class="profile-card" id="profileForm"><div class="profile-photo-row"><div class="profile-photo" id="profilePhoto">KC</div><div><strong>Profile photo</strong><p>Use a clear photo so your community can recognise you.</p><label class="profile-upload" for="avatarFile">Choose photo</label><input id="avatarFile" type="file" accept="image/*,.heic,.heif" hidden><small id="avatarStatus">JPG, PNG or WebP · up to 5 MB</small></div></div><div class="profile-fields"><label>Full name<input id="profileName" maxlength="70" required></label><label>Username<input id="profileUsername" maxlength="24" minlength="3" pattern="[A-Za-z0-9_]+" placeholder="e.g. kwame_01"><small>3–24 letters, numbers or underscores.</small></label><label>About you<textarea id="profileBio" maxlength="160" rows="3" placeholder="A short introduction (optional)"></textarea></label><div class="profile-two"><label>City<input id="profileCity" maxlength="60" required></label><label>Region<input id="profileRegion" maxlength="60" required></label></div><label>Email address<input value="${escapeHTML(user.email)}" disabled></label></div><button class="profile-save" id="profileSave" type="submit">Save profile</button><p class="profile-feedback" id="profileFeedback" aria-live="polite"></p></form>';
+  page.innerHTML = `<span class="eyebrow">YOUR SPACE IN THE CITY</span><h1>My profile</h1><p class="profile-lead">Set up how people see you across Kumasi Connect.</p><form class="profile-card" id="profileForm"><div class="profile-photo-row"><div class="profile-photo" id="profilePhoto">KC</div><div><strong>Profile photo</strong><p>Use a clear photo so your community can recognise you.</p><label class="profile-upload" for="avatarFile">Choose photo</label><input id="avatarFile" type="file" accept="image/*,.heic,.heif" hidden><div id="avatarStatus" class="avatar-status" role="status" aria-live="polite">Choose a JPG, PNG or WebP photo · up to 5 MB</div></div></div><div class="profile-fields"><label>Full name<input id="profileName" maxlength="70" required></label><label>Username<input id="profileUsername" maxlength="24" minlength="3" pattern="[A-Za-z0-9_]+" placeholder="e.g. kwame_01"><small>3–24 letters, numbers or underscores.</small></label><label>About you<textarea id="profileBio" maxlength="160" rows="3" placeholder="A short introduction (optional)"></textarea></label><div class="profile-two"><label>City<input id="profileCity" maxlength="60" required></label><label>Region<input id="profileRegion" maxlength="60" required></label></div><label>Email address<input value="${escapeHTML(user.email)}" disabled></label></div><button class="profile-save" id="profileSave" type="submit">Save profile</button><p class="profile-feedback" id="profileFeedback" aria-live="polite"></p></form>';
   const { data: adminMembership } = await supabase.from('kc_admins').select('user_id').eq('user_id', user.id).eq('is_active', true).maybeSingle();
   if (adminMembership) {
     page.insertAdjacentHTML('beforeend', '<section class="admin-access-card"><div><span class="eyebrow">MANAGE KUMASI CONNECT</span><h2>Listing manager</h2><p>Add places and review community submissions.</p></div><button class="profile-save" id="openAdminManager" type="button">Open admin area</button></section>');
@@ -176,7 +176,6 @@ async function renderProfile() {
     renderProfile();
   });
 
-  document.getElementById('avatarFile').addEventListener('change', uploadAvatar);
   document.getElementById('profileForm').addEventListener('submit', saveProfile);
 }
 
@@ -207,7 +206,13 @@ async function uploadAvatar(event) {
   const photo = document.getElementById('profilePhoto');
   const isHeic = /image\/(heic|heif)/i.test(file.type) || /\.(heic|heif)$/i.test(file.name);
   try {
-    status.textContent = 'Preparing your photo…';
+    status.textContent = 'Photo selected. Preparing upload…';
+    if (!isHeic && ['image/jpeg','image/png','image/webp'].includes(file.type)) {
+      const immediatePreview = document.createElement('img');
+      immediatePreview.alt = 'Selected profile photo';
+      immediatePreview.src = URL.createObjectURL(file);
+      photo.replaceChildren(immediatePreview);
+    }
     if (isHeic) {
       status.textContent = 'Converting iPhone photo…';
       const { default: heic2any } = await import('https://cdn.jsdelivr.net/npm/heic2any@0.0.4/+esm');
@@ -243,6 +248,7 @@ async function uploadAvatar(event) {
     status.textContent = 'Profile photo saved successfully.';
     URL.revokeObjectURL(previewUrl);
   } catch (error) {
+    console.error('Profile photo upload failed', error);
     status.textContent = 'Photo upload failed: ' + (error?.message || 'Please try again.');
   } finally {
     event.target.value = '';
