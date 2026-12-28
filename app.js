@@ -17,6 +17,7 @@ function showPage(name, extra=''){
   const cards = page.cards.map(c=>`<article class="page-panel"><h3>${c[0]} &nbsp; ${c[1]}</h3><p>${c[2]}</p></article>`).join('');
   pageContent.innerHTML = `<span class="eyebrow">KUMASI CONNECT</span><h1>${page.title}</h1><p>${page.intro}</p>${extra ? `<p class="notice">Showing discovery for: <strong>${escapeHTML(extra)}</strong></p>`:''}<div class="discovery-grid">${cards}</div><div class="page-panel"><h3>We're building this directory with the community.</h3><p>Listings and place information will appear as they are added and checked. We don't publish made-up addresses, prices or availability.</p><p class="notice">This is the first interface release. Accounts, live listings, maps and verified business data will be connected in later development phases.</p></div>`;
   window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='profile') window.dispatchEvent(new CustomEvent('kc:profile-open'));
 }
 function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 document.addEventListener('click',event=>{
