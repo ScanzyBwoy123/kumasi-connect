@@ -35,11 +35,22 @@ function setMode(next) {
 }
 function openAuth() {
   overlay.hidden = false;
+  authForm.hidden = false;
+  document.querySelector('.auth-tabs').hidden = false;
+  signOutButton.hidden = true;
   setMode('login');
 }
 function closeAuth() { overlay.hidden = true; }
 
-accountButton.addEventListener('click', openAuth);
+accountButton.addEventListener('click', async () => {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session?.user) {
+    window.dispatchEvent(new CustomEvent('kc:profile-open'));
+    if (document.getElementById('dynamicPage').hidden) {
+      document.querySelector('[data-page="profile"].nav-item')?.click();
+    }
+  } else openAuth();
+});
 document.getElementById('authClose').addEventListener('click', closeAuth);
 overlay.addEventListener('click', e => { if (e.target === overlay) closeAuth(); });
 document.getElementById('showLogin').addEventListener('click', () => setMode('login'));
@@ -99,5 +110,105 @@ async function refreshAccount() {
     message('Signed in as ' + user.email);
   }
 }
+
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function renderProfile() {
+  const page = document.getElementById('dynamicPage');
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = session?.user;
+  if (!user) {
+    page.innerHTML = '<span class="eyebrow">YOUR ACCOUNT</span><h1>Your profile</h1><div class="profile-card"><h2>Sign in to manage your profile</h2><p>Your profile is where people can recognise you and learn a little about you.</p><button class="profile-save" id="profileSignIn" type="button">Sign in</button></div>';
+    document.getElementById('profileSignIn').addEventListener('click', openAuth);
+    return;
+  }
+
+  page.innerHTML = '<span class="eyebrow">YOUR SPACE IN THE CITY</span><h1>My profile</h1><p class="profile-lead">Set up how people see you across Kumasi Connect.</p><form class="profile-card" id="profileForm"><div class="profile-photo-row"><div class="profile-photo" id="profilePhoto">KC</div><div><strong>Profile photo</strong><p>Use a clear photo so your community can recognise you.</p><label class="profile-upload" for="avatarFile">Choose photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp" hidden><small id="avatarStatus">JPG, PNG or WebP · up to 5 MB</small></div></div><div class="profile-fields"><label>Full name<input id="profileName" maxlength="70" required></label><label>Username<input id="profileUsername" maxlength="24" minlength="3" pattern="[A-Za-z0-9_]+" placeholder="e.g. kwame_01"><small>3–24 letters, numbers or underscores.</small></label><label>About you<textarea id="profileBio" maxlength="160" rows="3" placeholder="A short introduction (optional)"></textarea></label><div class="profile-two"><label>City<input id="profileCity" maxlength="60" required></label><label>Region<input id="profileRegion" maxlength="60" required></label></div><label>Email address<input value="${escapeHTML(user.email)}" disabled></label></div><button class="profile-save" id="profileSave" type="submit">Save profile</button><p class="profile-feedback" id="profileFeedback" aria-live="polite"></p></form>';
+  const { data: profile, error } = await supabase.from('kc_profiles').select('display_name, username, avatar_url, bio, city, region').eq('id', user.id).single();
+  if (error) {
+    document.getElementById('profileFeedback').textContent = 'Could not load your profile: ' + error.message;
+    return;
+  }
+  document.getElementById('profileName').value = profile.display_name || user.user_metadata?.display_name || '';
+  document.getElementById('profileUsername').value = profile.username || '';
+  document.getElementById('profileBio').value = profile.bio || '';
+  document.getElementById('profileCity').value = profile.city || 'Kumasi';
+  document.getElementById('profileRegion').value = profile.region || 'Ashanti';
+  if (profile.avatar_url) showAvatar(profile.avatar_url);
+  else document.getElementById('profilePhoto').textContent = initials(profile.display_name || user.email);
+
+  document.getElementById('avatarFile').addEventListener('change', uploadAvatar);
+  document.getElementById('profileForm').addEventListener('submit', saveProfile);
+}
+
+function initials(value) {
+  return String(value || 'KC').trim().split(/\s+/).slice(0,2).map(x => x[0] || '').join('').toUpperCase();
+}
+function showAvatar(url) {
+  const photo = document.getElementById('profilePhoto');
+  photo.innerHTML = '<img src="' + escapeHTML(url) + '" alt="Your profile photo">';
+}
+async function uploadAvatar(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const status = document.getElementById('avatarStatus');
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 5 * 1024 * 1024) {
+    status.textContent = 'Choose a JPG, PNG or WebP image under 5 MB.';
+    return;
+  }
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) return;
+  status.textContent = 'Uploading photo…';
+  const extension = file.type === 'image/png' ? 'png' : file.type === 'image/webp' ? 'webp' : 'jpg';
+  const path = session.user.id + '/avatar.' + extension;
+  const { error: uploadError } = await supabase.storage.from('kc-avatars').upload(path, file, { upsert: true, contentType: file.type, cacheControl: '3600' });
+  if (uploadError) {
+    status.textContent = 'Upload failed: ' + uploadError.message;
+    return;
+  }
+  const { data } = supabase.storage.from('kc-avatars').getPublicUrl(path);
+  const { error: updateError } = await supabase.from('kc_profiles').update({ avatar_url: data.publicUrl, updated_at: new Date().toISOString() }).eq('id', session.user.id);
+  if (updateError) {
+    status.textContent = 'Photo uploaded, but profile update failed: ' + updateError.message;
+    return;
+  }
+  showAvatar(data.publicUrl);
+  status.textContent = 'Profile photo updated.';
+}
+
+async function saveProfile(event) {
+  event.preventDefault();
+  const button = document.getElementById('profileSave');
+  const feedback = document.getElementById('profileFeedback');
+  button.disabled = true;
+  feedback.textContent = 'Saving your profile…';
+  const { data: { session } } = await supabase.auth.getSession();
+  const user = session?.user;
+  if (!user) {
+    feedback.textContent = 'Your session has expired. Please sign in again.';
+    button.disabled = false;
+    return;
+  }
+  const updates = {
+    display_name: document.getElementById('profileName').value.trim(),
+    username: document.getElementById('profileUsername').value.trim().toLowerCase() || null,
+    bio: document.getElementById('profileBio').value.trim(),
+    city: document.getElementById('profileCity').value.trim(),
+    region: document.getElementById('profileRegion').value.trim(),
+    updated_at: new Date().toISOString()
+  };
+  const { error } = await supabase.from('kc_profiles').update(updates).eq('id', user.id);
+  button.disabled = false;
+  if (error) {
+    feedback.textContent = error.code === '23505' ? 'That username is already taken. Try another one.' : error.message;
+    return;
+  }
+  accountButton.textContent = updates.display_name || user.email.split('@')[0];
+  feedback.textContent = 'Profile saved successfully.';
+}
+
+window.addEventListener('kc:profile-open', renderProfile);
 supabase.auth.onAuthStateChange(() => { refreshAccount(); });
 await refreshAccount();
