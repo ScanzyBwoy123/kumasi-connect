@@ -147,10 +147,25 @@ async function renderProfile() {
   });
   }
 
-  const { data: profile, error } = await supabase.from('kc_profiles').select('display_name, username, avatar_url, bio, city, region').eq('id', user.id).single();
+  let { data: profile, error } = await supabase.from('kc_profiles').select('display_name, username, avatar_url, bio, city, region').eq('id', user.id).maybeSingle();
   if (error) {
-    document.getElementById('profileFeedback').textContent = 'Could not load your profile: ' + error.message;
+    console.error('Profile lookup failed', error);
+    document.getElementById('profileFeedback').textContent = 'Could not load your profile. Please refresh and try again.';
     return;
+  }
+  if (!profile) {
+    const initialName = user.user_metadata?.display_name || user.email?.split('@')[0] || 'New member';
+    const { data: createdProfile, error: createError } = await supabase
+      .from('kc_profiles')
+      .insert({ id: user.id, display_name: initialName, city: 'Kumasi', region: 'Ashanti' })
+      .select('display_name, username, avatar_url, bio, city, region')
+      .single();
+    if (createError) {
+      console.error('Profile setup failed', createError);
+      document.getElementById('profileFeedback').textContent = 'Your profile needs setup. Please refresh and try again.';
+      return;
+    }
+    profile = createdProfile;
   }
   document.getElementById('profileName').value = profile.display_name || user.user_metadata?.display_name || '';
   document.getElementById('profileUsername').value = profile.username || '';
