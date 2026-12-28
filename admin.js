@@ -80,7 +80,8 @@ function renderAdminShell() {
       </div>
       <div id="adminListingCount" class="admin-listing-count"></div>
       <div id="adminListings" class="admin-listings"><div class="admin-loading">Loading listings…</div></div>
-    </section>`;
+    </section>
+    <section class="admin-video-review"><div class="admin-section-heading"><div><span class="eyebrow">COMMUNITY VIDEOS</span><h2>Video review</h2></div><span class="admin-tag">Moderation</span></div><div id="adminVideoQueue" class="admin-listings"><div class="admin-loading">Loading video submissions…</div></div></section>`;
   document.getElementById('adminBack').addEventListener('click', () => document.querySelector('[data-page="profile"].nav-item')?.click());
   document.getElementById('adminRefresh').addEventListener('click', loadListings);
   document.getElementById('adminPlaceForm').addEventListener('submit', addPlace);
@@ -105,6 +106,7 @@ async function loadListings() {
   }
   listings = data || [];
   renderListings();
+  await loadVideoQueue();
 }
 
 function renderListings() {
@@ -185,4 +187,53 @@ async function updateListing(id, action, button) {
   }
   await loadListings();
   notice('Listing updated.');
+}
+
+
+async function loadVideoQueue() {
+  const root = document.getElementById('adminVideoQueue');
+  if (!root) return;
+  const { data, error } = await supabase.from('kc_place_videos')
+    .select('id,title,description,storage_path,duration_seconds,file_size_bytes,created_at,place:kc_places(name)')
+    .eq('moderation_status', 'pending')
+    .order('created_at', { ascending: true })
+    .limit(100);
+  if (error) {
+    root.innerHTML = '<div class="admin-empty"><p>Video submissions could not be loaded.</p></div>';
+    return;
+  }
+  if (!data?.length) {
+    root.innerHTML = '<div class="admin-empty"><h3>No videos waiting for review</h3><p>New community video submissions will appear here.</p></div>';
+    return;
+  }
+  root.innerHTML = data.map(video => {
+    const url = supabase.storage.from('kc-place-videos').getPublicUrl(video.storage_path).data.publicUrl;
+    const placeName = video.place?.name || 'Place';
+    return \`<article class="admin-listing admin-video-item">
+      <div class="admin-listing-top"><div><span class="admin-category">\${esc(placeName)}</span><h3>\${esc(video.title)}</h3><p>\${Math.floor(video.duration_seconds / 60)}:\${String(video.duration_seconds % 60).padStart(2,'0')} · \${(video.file_size_bytes / 1048576).toFixed(1)} MB</p></div><span class="admin-status pending">Pending</span></div>
+      \${video.description ? \`<p class="admin-description">\${esc(video.description)}</p>\` : ''}
+      <video class="admin-video-preview" controls playsinline preload="metadata" src="\${esc(url)}"></video>
+      <div class="admin-listing-actions"><button class="admin-action approve" data-video-review="approve" data-id="\${video.id}" data-path="\${esc(video.storage_path)}">Approve & publish</button><button class="admin-action reject" data-video-review="reject" data-id="\${video.id}" data-path="\${esc(video.storage_path)}">Reject</button></div>
+    </article>\`;
+  }).join('');
+  root.querySelectorAll('[data-video-review]').forEach(button => button.addEventListener('click', () => reviewVideo(button)));
+}
+
+async function reviewVideo(button) {
+  const action = button.dataset.videoReview;
+  const id = button.dataset.id;
+  const path = button.dataset.path;
+  button.disabled = true;
+  const changes = action === 'approve'
+    ? { moderation_status: 'approved', is_published: true }
+    : { moderation_status: 'rejected', is_published: false };
+  const { error } = await supabase.from('kc_place_videos').update(changes).eq('id', id);
+  if (error) {
+    button.disabled = false;
+    notice('The video review could not be saved. Please try again.', true);
+    return;
+  }
+  if (action === 'reject') await supabase.storage.from('kc-place-videos').remove([path]);
+  await loadVideoQueue();
+  notice(action === 'approve' ? 'Video approved and published.' : 'Video rejected.');
 }
