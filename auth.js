@@ -149,6 +149,23 @@ async function renderProfile() {
   if (profile.avatar_url) showAvatar(profile.avatar_url);
   else document.getElementById('profilePhoto').textContent = initials(profile.display_name || user.email);
 
+  page.insertAdjacentHTML('beforeend', '<section class="profile-card account-session-card"><h2>Account</h2><p>Signed in as ' + escapeHTML(user.email) + '</p><button class="profile-save" id="profileSignOut" type="button">Log out</button><p class="profile-feedback" id="signOutFeedback" aria-live="polite"></p></section>');
+  document.getElementById('profileSignOut').addEventListener('click', async () => {
+    const button = document.getElementById('profileSignOut');
+    const feedback = document.getElementById('signOutFeedback');
+    button.disabled = true;
+    button.textContent = 'Logging out…';
+    const { error: signOutError } = await supabase.auth.signOut();
+    if (signOutError) {
+      feedback.textContent = 'Could not log out. Please try again.';
+      button.disabled = false;
+      button.textContent = 'Log out';
+      return;
+    }
+    await refreshAccount();
+    renderProfile();
+  });
+
   document.getElementById('avatarFile').addEventListener('change', uploadAvatar);
   document.getElementById('profileForm').addEventListener('submit', saveProfile);
 }
