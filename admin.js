@@ -1,0 +1,188 @@
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+const supabase = createClient(
+  'https://dchmgbhywyvprnhcjuma.supabase.co',
+  'sb_publishable_Z7IAXc3Mcot4omAC6Al5EQ_7FR2vk99'
+);
+const categories = ['Accommodation','Food','Transport','Healthcare','Shopping','Jobs','Services','Places'];
+let currentFilter = 'all';
+let listings = [];
+
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const notice = (message, bad = false) => {
+  const el = document.getElementById('adminNotice');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle('is-error', bad);
+};
+
+window.addEventListener('kc:admin-open', openAdmin);
+
+async function openAdmin() {
+  const page = document.getElementById('dynamicPage');
+  page.hidden = false;
+  page.innerHTML = '<div class="admin-loading">Opening your workspace…</div>';
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) {
+    page.innerHTML = '<h1>Admin access</h1><p class="page-intro">Please sign in to continue.</p>';
+    return;
+  }
+  const { data: membership, error: membershipError } = await supabase
+    .from('kc_admins').select('user_id').eq('user_id', session.user.id).eq('is_active', true).maybeSingle();
+  if (membershipError || !membership) {
+    page.innerHTML = '<h1>Admin access</h1><div class="admin-empty"><h2>Access unavailable</h2><p>This area is not available for this account.</p></div>';
+    return;
+  }
+  renderAdminShell();
+  await loadListings();
+}
+
+function renderAdminShell() {
+  const page = document.getElementById('dynamicPage');
+  page.innerHTML = `
+    <div class="admin-heading">
+      <div><span class="eyebrow">KUMASI CONNECT</span><h1>Listing manager</h1><p class="page-intro">Add places and review community submissions.</p></div>
+      <button class="admin-back" id="adminBack" type="button">← Profile</button>
+    </div>
+    <section class="admin-create">
+      <div class="admin-section-heading"><div><span class="eyebrow">NEW DIRECTORY ENTRY</span><h2>Add a place</h2></div><span class="admin-tag">Admin</span></div>
+      <form id="adminPlaceForm" class="admin-form">
+        <label>Business or place name<input name="name" maxlength="120" required placeholder="Name of the place"></label>
+        <div class="admin-two">
+          <label>Category<select name="category" required>${categories.map(c=>`<option value="${c}">${c}</option>`).join('')}</select></label>
+          <label>Neighbourhood<input name="neighbourhood" maxlength="80" placeholder="e.g. Adum"></label>
+        </div>
+        <label>Address<input name="address" maxlength="220" placeholder="Street, landmark or area"></label>
+        <label>Description<textarea name="description" maxlength="1200" rows="3" placeholder="What should visitors know?"></textarea></label>
+        <div class="admin-two">
+          <label>Phone<input name="phone" maxlength="40" type="tel" placeholder="Contact number"></label>
+          <label>Price information<input name="price_label" maxlength="100" placeholder="e.g. From GH₵…"></label>
+        </div>
+        <div class="admin-two">
+          <label>Website<input name="website" type="url" maxlength="300" placeholder="https://…"></label>
+          <label>Photo URL<input name="image_url" type="url" maxlength="600" placeholder="https://…"></label>
+        </div>
+        <div class="admin-two">
+          <label>Latitude<input name="latitude" type="number" step="any" min="-90" max="90" placeholder="Optional"></label>
+          <label>Longitude<input name="longitude" type="number" step="any" min="-180" max="180" placeholder="Optional"></label>
+        </div>
+        <button class="admin-primary" id="adminAddButton" type="submit">Add and publish listing</button>
+        <p class="admin-notice" id="adminNotice" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="admin-list-section">
+      <div class="admin-section-heading"><div><span class="eyebrow">DIRECTORY CONTROL</span><h2>Manage listings</h2></div><button class="admin-refresh" id="adminRefresh" type="button">Refresh</button></div>
+      <div class="admin-filters">
+        <button type="button" data-admin-filter="all" class="selected">All</button>
+        <button type="button" data-admin-filter="pending">Pending</button>
+        <button type="button" data-admin-filter="verified">Verified</button>
+        <button type="button" data-admin-filter="rejected">Rejected</button>
+      </div>
+      <div id="adminListingCount" class="admin-listing-count"></div>
+      <div id="adminListings" class="admin-listings"><div class="admin-loading">Loading listings…</div></div>
+    </section>`;
+  document.getElementById('adminBack').addEventListener('click', () => document.querySelector('[data-page="profile"].nav-item')?.click());
+  document.getElementById('adminRefresh').addEventListener('click', loadListings);
+  document.getElementById('adminPlaceForm').addEventListener('submit', addPlace);
+  document.querySelectorAll('[data-admin-filter]').forEach(button => button.addEventListener('click', () => {
+    currentFilter = button.dataset.adminFilter;
+    document.querySelectorAll('[data-admin-filter]').forEach(item => item.classList.toggle('selected', item === button));
+    renderListings();
+  }));
+}
+
+async function loadListings() {
+  const root = document.getElementById('adminListings');
+  if (!root) return;
+  root.innerHTML = '<div class="admin-loading">Loading listings…</div>';
+  const { data, error } = await supabase.from('kc_places')
+    .select('id,name,category,description,neighbourhood,address,phone,website,price_label,latitude,longitude,image_url,verification_status,is_published,created_at')
+    .order('created_at', { ascending: false }).limit(300);
+  if (error) {
+    root.innerHTML = '<div class="admin-empty"><p>Listings could not be loaded. Please try again.</p><button class="admin-refresh" id="adminTryAgain" type="button">Try again</button></div>';
+    document.getElementById('adminTryAgain')?.addEventListener('click', loadListings);
+    return;
+  }
+  listings = data || [];
+  renderListings();
+}
+
+function renderListings() {
+  const root = document.getElementById('adminListings');
+  if (!root) return;
+  const filtered = listings.filter(item => currentFilter === 'all' || item.verification_status === currentFilter);
+  const pending = listings.filter(item => item.verification_status === 'pending').length;
+  document.getElementById('adminListingCount').textContent = `${listings.length} total · ${pending} awaiting review`;
+  if (!filtered.length) {
+    root.innerHTML = '<div class="admin-empty"><h3>Nothing here yet</h3><p>Listings matching this filter will appear here.</p></div>';
+    return;
+  }
+  root.innerHTML = filtered.map(item => {
+    const status = item.verification_status;
+    const statusLabel = status === 'verified' ? (item.is_published ? 'Published' : 'Verified · Unpublished') : status;
+    const actions = status === 'pending'
+      ? `<button data-admin-action="approve" data-id="${item.id}" class="admin-action approve">Approve & publish</button><button data-admin-action="reject" data-id="${item.id}" class="admin-action reject">Reject</button>`
+      : status === 'verified'
+        ? `<button data-admin-action="${item.is_published ? 'unpublish' : 'publish'}" data-id="${item.id}" class="admin-action">${item.is_published ? 'Unpublish' : 'Publish'}</button>`
+        : '';
+    return `<article class="admin-listing">
+      <div class="admin-listing-top"><div><span class="admin-category">${esc(item.category)}</span><h3>${esc(item.name)}</h3><p>${esc(item.neighbourhood || 'Kumasi')}${item.address ? ' · ' + esc(item.address) : ''}</p></div><span class="admin-status ${esc(status)}">${esc(statusLabel)}</span></div>
+      ${item.description ? `<p class="admin-description">${esc(item.description)}</p>` : ''}
+      <div class="admin-listing-actions">${actions}</div>
+    </article>`;
+  }).join('');
+  root.querySelectorAll('[data-admin-action]').forEach(button => button.addEventListener('click', () => updateListing(button.dataset.id, button.dataset.adminAction, button)));
+}
+
+async function addPlace(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const button = document.getElementById('adminAddButton');
+  const values = Object.fromEntries(new FormData(form).entries());
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session?.user) return notice('Please sign in again.', true);
+  const payload = {
+    name: values.name.trim(),
+    category: values.category,
+    neighbourhood: values.neighbourhood.trim() || null,
+    address: values.address.trim() || null,
+    description: values.description.trim(),
+    phone: values.phone.trim() || null,
+    website: values.website.trim() || null,
+    price_label: values.price_label.trim() || null,
+    image_url: values.image_url.trim() || null,
+    latitude: values.latitude === '' ? null : Number(values.latitude),
+    longitude: values.longitude === '' ? null : Number(values.longitude),
+    verification_status: 'verified',
+    is_published: true,
+    created_by: session.user.id
+  };
+  if ((payload.latitude === null) !== (payload.longitude === null)) return notice('Enter both map coordinates, or leave both blank.', true);
+  button.disabled = true;
+  notice('Adding listing…');
+  const { error } = await supabase.from('kc_places').insert(payload);
+  button.disabled = false;
+  if (error) return notice('The listing could not be saved. Check the details and try again.', true);
+  form.reset();
+  notice('Listing added and published.');
+  await loadListings();
+}
+
+async function updateListing(id, action, button) {
+  const changes = {
+    approve: { verification_status: 'verified', is_published: true },
+    reject: { verification_status: 'rejected', is_published: false },
+    publish: { verification_status: 'verified', is_published: true },
+    unpublish: { is_published: false }
+  }[action];
+  if (!changes) return;
+  button.disabled = true;
+  const { error } = await supabase.from('kc_places').update({ ...changes, updated_at: new Date().toISOString() }).eq('id', id);
+  if (error) {
+    button.disabled = false;
+    notice('That change could not be saved. Please try again.', true);
+    return;
+  }
+  await loadListings();
+  notice('Listing updated.');
+}
