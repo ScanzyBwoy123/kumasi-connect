@@ -210,12 +210,12 @@ async function loadVideoQueue() {
     const { data: signed } = await supabase.storage.from('kc-place-videos').createSignedUrl(video.storage_path, 86400);
     const url = signed?.signedUrl || '';
     const placeName = video.place?.name || 'Place';
-    return \`<article class="admin-listing admin-video-item">
-      <div class="admin-listing-top"><div><span class="admin-category">\${esc(placeName)}</span><h3>\${esc(video.title)}</h3><p>\${Math.floor(video.duration_seconds / 60)}:\${String(video.duration_seconds % 60).padStart(2,'0')} · \${(video.file_size_bytes / 1048576).toFixed(1)} MB</p></div><span class="admin-status pending">Pending</span></div>
-      \${video.description ? \`<p class="admin-description">\${esc(video.description)}</p>\` : ''}
-      <video class="admin-video-preview" controls playsinline preload="metadata" src="\${esc(url)}"></video>
-      <div class="admin-listing-actions"><button class="admin-action approve" data-video-review="approve" data-id="\${video.id}" data-path="\${esc(video.storage_path)}">Approve & publish</button><button class="admin-action reject" data-video-review="reject" data-id="\${video.id}" data-path="\${esc(video.storage_path)}">Reject</button></div>
-    </article>\`;
+    return `<article class="admin-listing admin-video-item">
+      <div class="admin-listing-top"><div><span class="admin-category">${esc(placeName)}</span><h3>${esc(video.title)}</h3><p>${Math.floor(video.duration_seconds / 60)}:${String(video.duration_seconds % 60).padStart(2,'0')} · ${(video.file_size_bytes / 1048576).toFixed(1)} MB</p></div><span class="admin-status pending">Pending</span></div>
+      ${video.description ? `<p class="admin-description">${esc(video.description)}</p>` : ''}
+      <video class="admin-video-preview" controls playsinline preload="metadata" src="${esc(url)}"></video>
+      <div class="admin-listing-actions"><button class="admin-action approve" data-video-review="approve" data-id="${video.id}" data-path="${esc(video.storage_path)}">Approve & publish</button><button class="admin-action reject" data-video-review="reject" data-id="${video.id}" data-path="${esc(video.storage_path)}">Reject</button></div>
+    </article>`;
   }));
   root.innerHTML = cards.join('');
   root.querySelectorAll('[data-video-review]').forEach(button => button.addEventListener('click', () => reviewVideo(button)));
