@@ -45,9 +45,11 @@ function closeAuth() { overlay.hidden = true; }
 accountButton.addEventListener('click', async () => {
   const { data: { session } } = await supabase.auth.getSession();
   if (session?.user) {
-    window.dispatchEvent(new CustomEvent('kc:profile-open'));
-    if (document.getElementById('dynamicPage').hidden) {
-      document.querySelector('[data-page="profile"].nav-item')?.click();
+    const profileNav = document.querySelector('[data-page="profile"].nav-item');
+    if (profileNav?.classList.contains('active')) {
+      window.dispatchEvent(new CustomEvent('kc:profile-open'));
+    } else {
+      profileNav?.click();
     }
   } else openAuth();
 });
