@@ -23,6 +23,7 @@ async function openAdmin() {
   const page = document.getElementById('dynamicPage');
   page.hidden = false;
   page.innerHTML = '<div class="admin-loading">Opening your workspace…</div>';
+  page.scrollIntoView({ behavior: 'smooth', block: 'start' });
   try {
     const { data: { session } } = await supabase.auth.getSession();
     if (!session?.user) {
@@ -36,8 +37,10 @@ async function openAdmin() {
       return;
     }
     renderAdminShell();
+    page.scrollIntoView({ behavior: 'smooth', block: 'start' });
     await loadListings();
   } catch (error) {
+    console.error('Listing manager failed to open', error);
     page.innerHTML = '<h1>Listing manager</h1><div class="admin-empty"><p>The admin area could not open. Refresh the page and try again.</p></div>';
   }
 }
