@@ -215,3 +215,5 @@
 .admin-video-preview{max-width:420px;border-radius:12px;margin-top:10px}
 .admin-video-item{margin-bottom:12px}
 @media(max-width:650px){.place-videos{padding:15px;margin-top:18px}.place-video-grid{grid-template-columns:1fr}.video-section-head h3{font-size:18px}.admin-video-review{padding:14px}}
+
+.video-upload-form[hidden],.video-local-preview[hidden],.video-progress-wrap[hidden]{display:none!important}
