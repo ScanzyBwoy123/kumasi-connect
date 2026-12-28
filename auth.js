@@ -137,7 +137,8 @@ async function renderProfile() {
     const button = document.getElementById('openAdminManager');
     button.disabled = true;
     button.textContent = 'Opening admin area…';
-    window.dispatchEvent(new CustomEvent('kc:admin-open'));
+    if (typeof window.kcOpenAdmin === 'function') window.kcOpenAdmin();
+    else window.dispatchEvent(new CustomEvent('kc:admin-open'));
     window.setTimeout(() => {
       const current = document.getElementById('openAdminManager');
       if (current) { current.disabled = false; current.textContent = 'Open admin area'; }
