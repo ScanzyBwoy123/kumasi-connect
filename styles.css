@@ -11,3 +11,22 @@
 .hero h1 em{color:var(--ghana-gold)}
 .brand-name span,.footer-brand span{color:var(--ghana-green)}
 .welcome-card{border-left:4px solid var(--ghana-gold)}
+
+.account-button{border:0;border-radius:24px;background:var(--green);color:#fff;padding:10px 16px;font-size:12px;font-weight:800}
+.auth-overlay{position:fixed;inset:0;z-index:50;background:#10271dcc;display:grid;place-items:center;padding:18px}
+.auth-overlay[hidden]{display:none}
+.auth-card{position:relative;width:min(100%,430px);background:#fff;border-radius:24px;padding:30px;box-shadow:0 25px 80px #06180f55}
+.auth-close{position:absolute;right:17px;top:12px;border:0;background:#f0f4f0;border-radius:50%;width:34px;height:34px;font-size:23px;color:var(--ink)}
+.auth-card h2{font:800 25px Manrope,sans-serif;letter-spacing:-.8px;margin:12px 0 7px}
+.auth-intro{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 20px}
+.auth-tabs{display:flex;gap:7px;padding:4px;background:#f1f5f1;border-radius:12px;margin-bottom:18px}
+.auth-tabs button{flex:1;border:0;background:transparent;border-radius:9px;padding:10px;font-size:12px;font-weight:700;color:var(--muted)}
+.auth-tabs button.selected{background:#fff;color:var(--green);box-shadow:0 2px 8px #173b2710}
+.auth-card label{display:block;font-size:11px;font-weight:700;color:#435249;margin:13px 0}
+.auth-card input{display:block;width:100%;margin-top:7px;padding:13px;border:1px solid #dfe8e1;border-radius:11px;outline:none;font-size:13px}
+.auth-card input:focus{border-color:var(--green);box-shadow:0 0 0 3px #176b4b18}
+.auth-submit{width:100%;border:0;border-radius:11px;background:var(--green);color:#fff;padding:14px;font-size:13px;font-weight:800;margin-top:8px}
+.auth-message{min-height:18px;font-size:11px;line-height:1.5;color:var(--green);margin:12px 0 0}
+.auth-message.error{color:#b42336}
+.auth-signout{width:100%;border:1px solid #f0d8d8;background:#fff7f7;color:#a52d3b;border-radius:10px;padding:12px;margin-top:12px;font-weight:700}
+@media(max-width:600px){.auth-card{padding:25px 20px}.account-button{padding:9px 12px;font-size:11px}}
