@@ -220,3 +220,5 @@
 
 /* Clear profile-photo upload feedback on mobile */
 .avatar-status{display:block;max-width:310px;min-height:24px;margin-top:9px;padding:8px 10px;border-radius:9px;background:#f1f6f1;color:#496154;font-size:11px;line-height:1.45;overflow-wrap:anywhere}.avatar-status:empty{display:none}
+
+.video-review-status{display:inline-block;margin:7px 0 2px;padding:5px 8px;border-radius:7px;background:#fff5d8;color:#805b08;font-size:9px;font-weight:700;line-height:1.4}
