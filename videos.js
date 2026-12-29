@@ -103,7 +103,8 @@ function clearPreview() {
   if (previewUrl) URL.revokeObjectURL(previewUrl);
   previewUrl = '';
   const file = document.getElementById('placeVideoFile');
-  if (file) file.value = '';
+  if (file) { file.value = ''; delete file.dataset.mime; delete file.dataset.duration; }
+  selectedMediaType = 'video';
   const name = document.getElementById('videoFileName');
   if (name) name.textContent = 'JPG, PNG, WebP or GIF · 10 MB max, or MP4/MOV · 5 minutes · 45 MB max';
 }
@@ -174,7 +175,10 @@ function showVideoError(message) {
   const el = document.getElementById('videoFormMessage');
   if (el) { el.textContent = message; el.classList.add('is-error'); }
   const input = document.getElementById('placeVideoFile');
-  if (input) input.value = '';
+  if (input) { input.value = ''; delete input.dataset.mime; delete input.dataset.duration; }
+  selectedMediaType = 'video';
+  const imagePreview = document.getElementById('imageLocalPreview');
+  if (imagePreview) imagePreview.hidden = true;
   const preview = document.getElementById('videoLocalPreview');
   if (preview) preview.hidden = true;
   const duration = document.getElementById('placeVideoFile');
