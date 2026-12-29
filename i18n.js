@@ -117,7 +117,7 @@
     "Video review":"Video nhwehwɛmu",
     "Open admin area":"Bue ɔhwɛfoɔ beaeɛ",
     "Please sign in to continue.":"Yɛsrɛ wo, wura mu na toa so.",
-    "Something went wrong. Please try again.":"Biribi ankɔ yie. Yɛsrɛ wo, san sɔ bio."
+    "Something went wrong. Please try again.":"Biribi ankɔ yie. Yɛsrɛ wo, san sɔ bio.",
     "Create your account.":"Bue wo akawnt.",
     "Creating your account…":"Yɛrebue wo akawnt…",
     "Signing you in…":"Yɛrema wo kwan ma wuwura mu…",
@@ -165,7 +165,7 @@
     "Add video":"Fa video ka ho",
     "The video review could not be saved. Please try again.":"Yɛantumi ansie video nhwehwɛmu no. Yɛsrɛ wo, san sɔ bio.",
     "Video approved and published.":"Wɔagye video no atom na wɔde ato gua.",
-    "Video rejected.":"Wɔapo video no."
+    "Video rejected.":"Wɔapo video no.",
     "Buy and sell locally. Discover useful finds from people and businesses in your community.":"Tɔ na tɔn wɔ mpɔtam. Hwehwɛ nneɛma a mfasoɔ wɔ so a mpɔtamfoɔ ne nnwumakuo de aba.",
     "Phones & electronics":"Fon ne mfiri a ɛde anyinam ahoɔden yɛ adwuma",
     "Devices and accessories.":"Mfiri ne nneɛma a wɔde ka ho.",
