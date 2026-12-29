@@ -267,7 +267,7 @@
     "place":"Beaeɛ",
     "places":"Mmeaeɛ",
     "verified places":"Mmeaeɛ a yɛahwɛ mu",
-    "Photo upload failed":"Mfonini no ankɔ
+    "Photo upload failed":"Mfonini no ankɔ."
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([en,tw])=>[tw,en]));
   const languageButton = document.getElementById('languageBtn');
