@@ -254,7 +254,7 @@
     "New community video submissions will appear here.":"Video foforɔ a mpɔtamfoɔ de bɛba no bɛda ha.",
 
     "Open admin area":"Bue ɔhwɛfoɔ beaeɛ",
-    "Tell viewers what they are seeing":"Kyerɛ wɔn a wɔrehwɛ no nea wɔrehwɛ",
+    "Tell viewers what they are seeing":"Kyerɛ wɔn a wɔrehwɛ no nea ɛwɔ video no mu",
     "No description has been added yet.":"Wɔmfa nkyerɛkyerɛmu biara nka ho.",
     "Video ready":"Video no ayɛ krado",
     "Photo is saved, but could not be displayed. Please choose the photo again.":"Wɔde mfonini no asie, nanso yɛantumi ankyerɛ. Yɛsrɛ wo, san paw mfonini no.",
@@ -283,7 +283,8 @@
     if (language === 'tw') {
       translated = translated.replace(/^Video ready · /, 'Video ayɛ krado · ')
         .replace(/^Uploading video · /, 'Yɛde video rekɔ · ')
-        .replace(/^Signed in as /, 'Woawura mu sɛ ');
+        .replace(/^Signed in as /, 'Woawura mu sɛ ')
+        .replace(/^Photo upload failed: /, 'Mfonini no ankɔ: ');
     }
     if (translated !== trimmed) node.nodeValue = raw.replace(trimmed, translated);
   };
