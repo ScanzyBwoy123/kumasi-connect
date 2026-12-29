@@ -222,6 +222,36 @@
     "All categories":"Nkyekyɛmu nyinaa",
     "Verified":"Wɔahwɛ mu",
     "Published":"Wɔde ato gua"
+
+    // Additional interface coverage for dynamically generated pages.
+    "Find the essentials, discover your surroundings and get connected.":"Hwehwɛ nneɛma a ɛho hia, hu wo mpɔtam na wo ne afoforɔ mmɔ mu.",
+    "Useful updates from the community.":"Mpɔtamfoɔ nsɛm foforɔ a mfasoɔ wɔ so.",
+    "We're building this directory with the community.":"Yɛne mpɔtamfoɔ na yɛrebɔ saa directory yi.",
+    "Listings and place information will appear as they are added and checked. We don't publish made-up addresses, prices or availability.":"Mmeaeɛ ne wɔn ho nsɛm bɛda adi bere a yɛde aka ho na yɛahwɛ mu. Yɛmmfa adrɛs, boɔ anaa nneɛma a enni hɔ nto gua.",
+    "YOUR ACCOUNT":"WO AKAWNT",
+    "YOUR SPACE IN THE CITY":"WO BEAEƐ WƆ KUROM",
+    "Set up how people see you across Kumasi Connect.":"Hyehyɛ sɛnea nnipa behu wo wɔ Kumasi Connect.",
+    "Use a clear photo so your community can recognise you.":"Fa mfonini a ɛda adi pefee na mpɔtamfoɔ nhu wo.",
+    "3–24 letters, numbers or underscores.":"Nkyerɛwdeɛ, nɔma anaa underscore 3 kosi 24.",
+    "A short introduction (optional)":"Wo ho nkyerɛkyerɛmu tiawa (sɛ wopɛ a)",
+    "Video submissions could not be loaded.":"Yɛantumi annye video a wɔde aba no.",
+    "Video ready":"Video ayɛ krado",
+    "Upload complete":"Wɔawie video no a wɔde kɔeɛ",
+    "Uploading video":"Yɛde video rekɔ",
+    "Verified · Unpublished":"Wɔahwɛ mu · Wɔmfa ntoo gua",
+    "Access unavailable":"Wɔnnya kwan",
+    "This area is not available for this account.":"Saa beaeɛ yi nni hɔ mma akawnt yi.",
+    "The admin area could not open. Refresh the page and try again.":"Yɛantumi ammue ɔhwɛfoɔ beaeɛ no. Yɛsrɛ wo, yɛ krataafa no foforɔ na san sɔ bio.",
+    "Enter both map coordinates, or leave both blank.":"Kyerɛw map coordinates no mmienu nyinaa, anaa gyae wɔn mmienu no nyinaa.",
+    "Adding listing…":"Yɛde beaeɛ no reka ho…",
+    "That change could not be saved. Please try again.":"Yɛantumi ansie nsakraeɛ no. Yɛsrɛ wo, san sɔ bio.",
+    "Loading video submissions…":"Yɛregye video a wɔde aba no…",
+    "Place":"Beaeɛ",
+    "Verified":"Wɔahwɛ mu",
+    "Search places, services, neighbourhoods…":"Hwehwɛ mmeaeɛ, nnwuma, mpɔtam…",
+    "Loading videos…":"Yɛregye video…",
+    "No videos waiting for review":"Video biara nni hɔ a ɛretwɛn nhwehwɛmu",
+    "New community video submissions will appear here.":"Video foforɔ a mpɔtamfoɔ de bɛba no bɛda ha.",
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([en,tw])=>[tw,en]));
   const languageButton = document.getElementById('languageBtn');
@@ -232,7 +262,13 @@
     const trimmed = raw.trim();
     if (!trimmed) return;
     const english = reverse[trimmed] || trimmed;
-    const translated = language === 'tw' ? (translations[english] || english) : english;
+    const dynamicEnglish = english;
+    let translated = language === 'tw' ? (translations[dynamicEnglish] || dynamicEnglish) : dynamicEnglish;
+    if (language === 'tw') {
+      translated = translated.replace(/^Video ready · /, 'Video ayɛ krado · ')
+        .replace(/^Uploading video · /, 'Yɛde video rekɔ · ')
+        .replace(/^Signed in as /, 'Woawura mu sɛ ');
+    }
     if (translated !== trimmed) node.nodeValue = raw.replace(trimmed, translated);
   };
   const translateElement = element => {
