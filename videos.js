@@ -6,7 +6,7 @@ const BUCKET = 'kc-place-videos';
 const MAX_BYTES = 45 * 1024 * 1024;
 const MAX_SECONDS = 300;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
-const IMAGE_TYPES = ['image/jpeg','image/png','image/webp','image/gif'];
+const IMAGE_TYPES = ['image/jpeg','image/png','image/webp','image/gif','image/heic','image/heif'];
 const supabase = createClient(
   'https://dchmgbhywyvprnhcjuma.supabase.co',
   'sb_publishable_Z7IAXc3Mcot4omAC6Al5EQ_7FR2vk99'
@@ -59,13 +59,13 @@ async function loadPlaceVideos() {
       <form class="video-upload-form" id="placeVideoForm" hidden>
         <label>Media title<input name="title" maxlength="120" required placeholder="Give your photo or video a clear title"></label>
         <label>Description<textarea name="description" maxlength="1200" rows="2" placeholder="Tell viewers what they are seeing"></textarea></label>
-        <label class="video-file-picker">Choose photos or a video<input id="placeVideoFile" name="media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.mp4,.mov" required><span id="videoFileName">JPG, PNG, WebP or GIF · 10 MB max, or MP4/MOV · 5 minutes · 45 MB max</span></label>
+        <label class="video-file-picker">Choose photos or a video<input id="placeVideoFile" name="media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.png,.webp,.gif,.heic,.heif,.mp4,.mov" required><span id="videoFileName">JPG, PNG, WebP, GIF or iPhone HEIC · 10 MB max, or MP4/MOV · 5 minutes · 45 MB max</span></label>
         <img id="imageLocalPreview" class="image-local-preview" alt="Selected photo preview" hidden>
         <video id="videoLocalPreview" class="video-local-preview" controls playsinline muted hidden></video>
         <div class="video-progress-wrap" id="videoProgressWrap" hidden><div class="video-progress"><span id="videoProgressBar"></span></div><small id="videoProgressText">Preparing upload…</small></div>
         <p class="video-form-message" id="videoFormMessage" aria-live="polite"></p>
         <div class="video-form-actions"><button type="button" class="video-cancel" id="videoCancel">Cancel</button><button type="submit" class="video-submit" id="videoSubmit">Upload media</button></div>
-        <p class="video-guidelines">Photos: JPG, PNG, WebP or GIF up to 10 MB. Videos: MP4 or MOV up to 5 minutes and 45 MB. All uploads are reviewed before appearing publicly.</p>
+        <p class="video-guidelines">Photos: JPG, PNG, WebP, GIF or iPhone HEIC up to 10 MB. Videos: MP4 or MOV up to 5 minutes and 45 MB. All uploads are reviewed before appearing publicly.</p>
       </form>
     </div>
     ${ownPending.length ? `<div class="video-pending"><strong>Your uploads awaiting review</strong><span>${ownPending.length} pending</span></div><div class="place-video-grid">${ownPendingCards.join('')}</div>` : ''}
@@ -121,10 +121,10 @@ async function inspectSelectedFile() {
   message.classList.remove('is-error');
   const extension = file.name.toLowerCase().split('.').pop();
   const mime = file.type || '';
-  const isImage = IMAGE_TYPES.includes(mime) || ['jpg','jpeg','png','webp','gif'].includes(extension);
+  const isImage = IMAGE_TYPES.includes(mime) || ['jpg','jpeg','png','webp','gif','heic','heif'].includes(extension);
   const isVideo = ['mp4','mov'].includes(extension) && (!mime || ['video/mp4','video/quicktime'].includes(mime));
   if (isImage) {
-    const imageMime = mime || ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif'}[extension]);
+    const imageMime = mime || ({jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',heif:'image/heif'}[extension]);
     if (!IMAGE_TYPES.includes(imageMime)) return showVideoError('Choose a JPG, PNG, WebP or GIF image.');
     if (file.size > MAX_IMAGE_BYTES) return showVideoError('Images must be 10 MB or smaller.');
     selectedMediaType = 'image';
@@ -139,7 +139,7 @@ async function inspectSelectedFile() {
     message.textContent = 'Photo ready to upload.';
     return;
   }
-  if (!isVideo) return showVideoError('Choose JPG, PNG, WebP, GIF, MP4 or MOV.');
+  if (!isVideo) return showVideoError('Choose JPG, PNG, WebP, GIF, HEIC, MP4 or MOV.');
   if (file.size > MAX_BYTES) return showVideoError('This video file is too large. Please compress it to 45 MB or less.');
   selectedMediaType = 'video';
   input.dataset.mime = mime || (extension === 'mov' ? 'video/quicktime' : 'video/mp4');
