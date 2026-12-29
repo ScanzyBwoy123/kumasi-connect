@@ -89,7 +89,7 @@ function renderAdminShell() {
       <div id="adminListingCount" class="admin-listing-count"></div>
       <div id="adminListings" class="admin-listings"><div class="admin-loading">Loading listings…</div></div>
     </section>
-    <section class="admin-video-review"><div class="admin-section-heading"><div><span class="eyebrow">COMMUNITY VIDEOS</span><h2>Video review</h2></div><span class="admin-tag">Moderation</span></div><div id="adminVideoQueue" class="admin-listings"><div class="admin-loading">Loading video submissions…</div></div></section>`;
+    <section class="admin-video-review"><div class="admin-section-heading"><div><span class="eyebrow">COMMUNITY MEDIA</span><h2>Photo & video review</h2></div><span class="admin-tag">Moderation</span></div><div id="adminVideoQueue" class="admin-listings"><div class="admin-loading">Loading media submissions…</div></div></section>`;
   document.getElementById('adminBack').addEventListener('click', () => document.querySelector('[data-page="profile"].nav-item')?.click());
   document.getElementById('adminRefresh').addEventListener('click', loadListings);
   document.getElementById('adminPlaceForm').addEventListener('submit', addPlace);
@@ -202,26 +202,30 @@ async function loadVideoQueue() {
   const root = document.getElementById('adminVideoQueue');
   if (!root) return;
   const { data, error } = await supabase.from('kc_place_videos')
-    .select('id,title,description,storage_path,duration_seconds,file_size_bytes,created_at,place:kc_places(name)')
+    .select('id,title,description,storage_path,duration_seconds,file_size_bytes,mime_type,media_type,created_at,place:kc_places(name)')
     .eq('moderation_status', 'pending')
     .order('created_at', { ascending: true })
     .limit(100);
   if (error) {
-    root.innerHTML = '<div class="admin-empty"><p>Video submissions could not be loaded.</p></div>';
+    root.innerHTML = '<div class="admin-empty"><p>Media submissions could not be loaded.</p></div>';
     return;
   }
   if (!data?.length) {
-    root.innerHTML = '<div class="admin-empty"><h3>No videos waiting for review</h3><p>New community video submissions will appear here.</p></div>';
+    root.innerHTML = '<div class="admin-empty"><h3>No photos or videos waiting for review</h3><p>New community photo and video submissions will appear here.</p></div>';
     return;
   }
   const cards = await Promise.all(data.map(async video => {
     const { data: signed } = await supabase.storage.from('kc-place-videos').createSignedUrl(video.storage_path, 86400);
     const url = signed?.signedUrl || '';
     const placeName = video.place?.name || 'Place';
+    const isImage = video.media_type === 'image';
+    const preview = isImage ? `<img class="admin-media-preview" src="${esc(url)}" alt="${esc(video.title)}">` : `<video class="admin-video-preview" controls playsinline preload="metadata" src="${esc(url)}"></video>`;
+    const size = (video.file_size_bytes / 1048576).toFixed(1) + ' MB';
+    const info = isImage ? 'Photo · ' + size : Math.floor(video.duration_seconds / 60) + ':' + String(video.duration_seconds % 60).padStart(2,'0') + ' · ' + size;
     return `<article class="admin-listing admin-video-item">
-      <div class="admin-listing-top"><div><span class="admin-category">${esc(placeName)}</span><h3>${esc(video.title)}</h3><p>${Math.floor(video.duration_seconds / 60)}:${String(video.duration_seconds % 60).padStart(2,'0')} · ${(video.file_size_bytes / 1048576).toFixed(1)} MB</p></div><span class="admin-status pending">Pending</span></div>
+      <div class="admin-listing-top"><div><span class="admin-category">${esc(placeName)} · ${isImage ? 'Photo' : 'Video'}</span><h3>${esc(video.title)}</h3><p>${info}</p></div><span class="admin-status pending">Pending</span></div>
       ${video.description ? `<p class="admin-description">${esc(video.description)}</p>` : ''}
-      <video class="admin-video-preview" controls playsinline preload="metadata" src="${esc(url)}"></video>
+      ${preview}
       <div class="admin-listing-actions"><button class="admin-action approve" data-video-review="approve" data-id="${video.id}" data-path="${esc(video.storage_path)}">Approve & publish</button><button class="admin-action reject" data-video-review="reject" data-id="${video.id}" data-path="${esc(video.storage_path)}">Reject</button></div>
     </article>`;
   }));
