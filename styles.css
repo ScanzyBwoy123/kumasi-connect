@@ -224,3 +224,11 @@
 .video-review-status{display:inline-block;margin:7px 0 2px;padding:5px 8px;border-radius:7px;background:#fff5d8;color:#805b08;font-size:9px;font-weight:700;line-height:1.4}
 
 .language-toggle{border:1px solid #d9e5dc;background:#f1f7f2;color:var(--green);border-radius:20px;padding:8px 12px;font-size:11px;font-weight:800;white-space:nowrap}.language-toggle:active{transform:scale(.97)}@media(max-width:600px){.top-actions{gap:7px}.language-toggle{padding:8px 10px;font-size:10px}}
+
+
+/* Place photo uploads and shared media gallery */
+.image-local-preview{display:block;width:min(100%,480px);max-height:300px;object-fit:contain;background:#eef2ee;border-radius:12px}
+.image-local-preview[hidden]{display:none!important}
+.place-video-card .place-media-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#eef2ee}
+.media-kind{display:inline-block;background:#edf4ed;color:var(--green);font-size:9px;font-weight:800;padding:4px 7px;border-radius:6px}
+.admin-media-preview{display:block;width:min(100%,420px);max-height:320px;object-fit:contain;background:#111;border-radius:12px;margin-top:10px}
