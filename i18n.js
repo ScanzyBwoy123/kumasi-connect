@@ -221,7 +221,7 @@
     "The listing could not be saved. Check the details and try again.":"Yɛantumi ansie beaeɛ no. Hwɛ nsɛm no na san sɔ bio.",
     "All categories":"Nkyekyɛmu nyinaa",
     "Verified":"Wɔahwɛ mu",
-    "Published":"Wɔde ato gua"
+    "Published":"Wɔde ato gua",
 
     // Additional interface coverage for dynamically generated pages.
     "Find the essentials, discover your surroundings and get connected.":"Hwehwɛ nneɛma a ɛho hia, hu wo mpɔtam na wo ne afoforɔ mmɔ mu.",
@@ -252,6 +252,22 @@
     "Loading videos…":"Yɛregye video…",
     "No videos waiting for review":"Video biara nni hɔ a ɛretwɛn nhwehwɛmu",
     "New community video submissions will appear here.":"Video foforɔ a mpɔtamfoɔ de bɛba no bɛda ha.",
+
+    "Open admin area":"Bue ɔhwɛfoɔ beaeɛ",
+    "Tell viewers what they are seeing":"Kyerɛ wɔn a wɔrehwɛ no nea wɔrehwɛ",
+    "No description has been added yet.":"Wɔmfa nkyerɛkyerɛmu biara nka ho.",
+    "Video ready":"Video no ayɛ krado",
+    "Photo is saved, but could not be displayed. Please choose the photo again.":"Wɔde mfonini no asie, nanso yɛantumi ankyerɛ. Yɛsrɛ wo, san paw mfonini no.",
+    "Please try again":"Yɛsrɛ wo, san sɔ bio",
+    "Your session has expired. Please sign in again.":"Wo session no aba awiei. Yɛsrɛ wo, san wura mu.",
+    "Kumasi is the current launch city. Neighbourhood filters are available in Explore.":"Kumasi ne kurow a yɛrefi ase wɔ mu. Wubetumi apaw mpɔtam wɔ Hwehwɛ mu.",
+    "Verified · Unpublished":"Wɔahwɛ mu · Wɔmfa ntoo gua",
+    "Loading listings…":"Yɛregye mmeaeɛ…",
+    "awaiting review":"Ɛretwɛn sɛ wɔbɛhwɛ mu",
+    "place":"Beaeɛ",
+    "places":"Mmeaeɛ",
+    "verified places":"Mmeaeɛ a yɛahwɛ mu",
+    "Photo upload failed:":"Mfonini no ankɔ.
   };
   const reverse = Object.fromEntries(Object.entries(translations).map(([en,tw])=>[tw,en]));
   const languageButton = document.getElementById('languageBtn');
