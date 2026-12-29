@@ -37,5 +37,5 @@ document.getElementById('searchForm').addEventListener('submit',event=>{
   showPage('explore',query,'search');
 });
 document.getElementById('locationButton').addEventListener('click',()=>alert('Kumasi is the current launch city. Neighbourhood filters are available in Explore.'));
-document.getElementById('languageBtn')?.addEventListener('click',()=>alert('English is the initial interface language. Twi translation is planned and will be reviewed before launch.'));
+
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}));}
