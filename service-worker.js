@@ -1,9 +1,9 @@
-const CACHE_NAME = 'kumasi-connect-shell-v13';
+const CACHE_NAME = 'kumasi-connect-shell-v14';
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
-  './app.js',
+  './app.js',\n  './i18n.js',
   './auth.js',
   './explore.js',
   './videos.js',
